@@ -1,0 +1,96 @@
+# OS
+.DS_Store
+Thumbs.db
+
+# Editors
+.idea/
+.vscode/
+!.vscode/extensions.json
+*.swp
+*.swo
+
+# Secrets — кожен starter мусить мати .env.example, ніколи .env
+.env
+.env.local
+.env.*.local
+**/.env
+**/.env.local
+**/.env.*.local
+
+# Local Claude settings (per-user, не комітимо)
+.claude/settings.local.json
+**/.claude/settings.local.json
+
+# SDLC toolkit: per-project plugin settings + implement engine worktrees
+# (auto-created by the pipeline in the consuming repo — per-developer, not committed)
+.claude/*.local.md
+**/.claude/*.local.md
+.worktrees/
+**/.worktrees/
+
+# SDLC plugin package — build artifact (regenerated via the plugin's package step)
+plugin.zip
+**/plugin.zip
+
+# Node
+node_modules/
+dist/
+build/
+*.log
+npm-debug.log*
+
+# Виняток: у скілі work-with-design-systems (11.5) `build` — це назва режиму скіла,
+# а не каталог артефактів збірки. Без цих рядків правило `build/` вище вирізає
+# 12 файлів і скіл їде в репозиторій напівробочим.
+!modules/11-production/11.5-figma-pencil/skills/work-with-design-systems/references/build/
+!modules/11-production/11.5-figma-pencil/skills/work-with-design-systems/scripts/build/
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+
+# Go
+/bin/
+/vendor/
+*.test
+*.out
+
+# Rust
+target/
+Cargo.lock.bak
+
+# Docker
+.docker/
+
+# Lecture 5.7 fixture — regenerated locally via setup_fixture.py
+modules/5-claude-code-extended/5.7-sdk/fixture-repo/
+
+# Lecture 5.7 sdk-python venv — bundled dev artifact, not source
+modules/5-claude-code-extended/5.7-sdk/sdk-python/.venv/
+
+# Lecture 6.8 demo sandbox — rebuilt locally via setup.sh (make sandbox)
+modules/6-sdlc/6.8-git-workflow/sandbox/
+
+# Lecture 9.2 demo sandbox + w-helper worktree siblings + bare origin — rebuilt via make sandbox
+modules/9-collaboration/9.2-git-worktrees/sandbox/
+modules/9-collaboration/9.2-git-worktrees/sandbox-*/
+modules/9-collaboration/9.2-git-worktrees/.sandbox-origin.git/
+
+# Lecture 9.3 demo sandbox + worktree siblings + bare origin — rebuilt via make sandbox
+modules/9-collaboration/9.3-worktree-merge-cleanup/sandbox/
+modules/9-collaboration/9.3-worktree-merge-cleanup/sandbox-*/
+modules/9-collaboration/9.3-worktree-merge-cleanup/.sandbox-origin.git/
+
+# Lecture 9.4 demo sandbox — local seed (+ real GitHub origin), rebuilt via make sandbox/rules/perms
+modules/9-collaboration/9.4-pull-requests/sandbox/
+
+# Lecture 9.5 demo sandbox + bare origin — rebuilt via make sandbox (baseline main + feat/reminders PR)
+modules/9-collaboration/9.5-code-review/sandbox/
+modules/9-collaboration/9.5-code-review/.sandbox-origin.git/
