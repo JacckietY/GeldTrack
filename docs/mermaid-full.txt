@@ -1,0 +1,66 @@
+flowchart LR
+    %% ===== Identity =====
+    subgraph IDENTITY["Identity"]
+        ID_H["handler<br/>(HTTP: register, login)"]
+        ID_S["service"]
+        ID_R["repo (SQL)"]
+        ID_H --> ID_S --> ID_R
+    end
+
+    %% ===== Cash Flow =====
+    subgraph CASHFLOW["Cash Flow"]
+        CF_H["handler<br/>(HTTP + обробники подій)"]
+        CF_S["service"]
+        CF_R["repo (SQL)"]
+        CF_H --> CF_S --> CF_R
+    end
+
+    %% ===== Investments =====
+    subgraph INVEST["Investments"]
+        IN_H["handler<br/>(HTTP + обробники подій)"]
+        IN_S["service<br/>(PnL рахується тут при запиті)"]
+        IN_R["repo (SQL)<br/>угоди, позиції, останній курс"]
+        IN_H --> IN_S --> IN_R
+    end
+
+    %% ===== Market Data =====
+    subgraph MARKET["Market Data"]
+        MD_H["handler<br/>(обробники подій)"]
+        MD_S["service<br/>(опитує джерело цін)"]
+        MD_R["repo (Redis)<br/>кеш курсів"]
+        MD_H --> MD_S --> MD_R
+    end
+
+    %% ===== Події =====
+    E1(["UserRegistered"])
+    E2(["DefaultCategoriesCreated"])
+    E3(["IncomeRecorded"])
+    E4(["ExpenseRecorded"])
+    E5(["TransactionCorrected"])
+    E6(["TransactionDeleted"])
+    E7(["CryptoPurchaseRecorded"])
+    E8(["CryptoSaleRecorded"])
+    E9(["CryptoRateUpdated"])
+
+    %% ===== Хто публікує (суцільні стрілки) =====
+    ID_S --> E1
+    CF_S --> E2
+    CF_S --> E3
+    CF_S --> E4
+    CF_S --> E5
+    CF_S --> E6
+    IN_S --> E7
+    IN_S --> E8
+    MD_S --> E9
+
+    %% ===== Хто слухає (пунктир) =====
+    E1 -. слухає .-> CF_H
+    E7 -. слухає .-> MD_H
+    E9 -. слухає .-> IN_H
+
+    %% ===== Рішення: покупка крипти не чіпає баланс =====
+    NOTE["Cash Flow НЕ слухає<br/>CryptoPurchaseRecorded / CryptoSaleRecorded.<br/>Баланс не змінюється, покупки видно лише в Investments"]
+    CF_H -.- NOTE
+
+    classDef note fill:#fff3cd,stroke:#d39e00,color:#333;
+    class NOTE note;
