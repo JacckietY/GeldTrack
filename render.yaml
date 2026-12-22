@@ -1,0 +1,23 @@
+# Render blueprint — one web service in the EU (ADR 0005).
+# Fastify serves both the API and the built Angular app from the same origin.
+services:
+  - type: web
+    name: geldtrack
+    runtime: node
+    region: frankfurt
+    plan: free
+    # NODE_ENV=production makes npm skip devDependencies, which the build needs.
+    buildCommand: npm ci --include=dev && npm run build
+    startCommand: npm start
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: JWT_SECRET
+        generateValue: true
+      - key: DATABASE_URL
+        sync: false # Neon connection string, set in the Render dashboard
+      - key: REDIS_URL
+        sync: false # Upstash URL, set in the Render dashboard
+      # PORT is provided by Render; HOST and WEB_DIST_DIR use their defaults.
+      # DATABASE_URL_TEST is only for local and CI integration tests.

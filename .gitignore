@@ -94,3 +94,6 @@ modules/9-collaboration/9.4-pull-requests/sandbox/
 # Lecture 9.5 demo sandbox + bare origin — rebuilt via make sandbox (baseline main + feat/reminders PR)
 modules/9-collaboration/9.5-code-review/sandbox/
 modules/9-collaboration/9.5-code-review/.sandbox-origin.git/
+
+# Angular build cache
+.angular/
