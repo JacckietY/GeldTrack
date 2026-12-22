@@ -1,0 +1,114 @@
+{
+  "slug": "_scaffold",
+  "source": "docs/architecture-map.md",
+  "tasks": [
+    {
+      "id": "S1",
+      "title": "Create the npm-workspaces root and the Fastify API entry point with a /health route",
+      "layer": "scaffold",
+      "deps": [],
+      "acs": [],
+      "dod": "`npm install` succeeds at the root; `npm run build -w apps/api` compiles; the API boots and GET /health returns 200",
+      "files_hint": ["package.json", "tsconfig.base.json", ".nvmrc", "apps/api/package.json", "apps/api/tsconfig.json", "apps/api/src/server.ts", "apps/api/src/app.ts"]
+    },
+    {
+      "id": "S2",
+      "title": "Create the four context folders with handler/service/repo and a register function each, wired in app.ts",
+      "layer": "scaffold",
+      "deps": ["S1"],
+      "acs": [],
+      "dod": "the API still builds and boots; each context's register function is called from app.ts; no context imports another context",
+      "files_hint": ["apps/api/src/contexts/identity/", "apps/api/src/contexts/cash-flow/", "apps/api/src/contexts/investments/", "apps/api/src/contexts/market-data/"]
+    },
+    {
+      "id": "S3",
+      "title": "Add the shared kernel: typed in-process event bus, error envelope handler, zod-validated config and .env.example",
+      "layer": "scaffold",
+      "deps": ["S1"],
+      "acs": [],
+      "dod": "the API boots with a valid .env and fails fast with a clear message when a required variable is missing; an unknown route returns the { error: { code, message } } envelope",
+      "files_hint": ["apps/api/src/shared/events/bus.ts", "apps/api/src/shared/errors/", "apps/api/src/shared/config.ts", ".env.example"]
+    },
+    {
+      "id": "S4",
+      "title": "Wire the Vitest harness for the API with an app-boots smoke test and an event-bus unit test",
+      "layer": "scaffold",
+      "deps": ["S2", "S3"],
+      "acs": [],
+      "dod": "`npm test -w apps/api` runs green; the smoke test boots the app in-process and GET /health returns 200; the bus test delivers a published event to a subscriber",
+      "files_hint": ["apps/api/vitest.config.ts", "apps/api/src/app.test.ts", "apps/api/src/shared/events/bus.test.ts"]
+    },
+    {
+      "id": "S5",
+      "title": "Set up the pg pool and Postgrator with an initial empty migration pair and migrate scripts",
+      "layer": "scaffold",
+      "deps": ["S3"],
+      "acs": [],
+      "dod": "`npm run migrate` applies and `npm run migrate:down` reverts the initial migration cleanly against DATABASE_URL; /health reports the DB as reachable",
+      "files_hint": ["apps/api/src/shared/db.ts", "apps/api/migrations/", "apps/api/postgrator.config.json"]
+    },
+    {
+      "id": "S6",
+      "title": "Wire the ioredis client and the JWT cookie auth guard in the shared kernel",
+      "layer": "scaffold",
+      "deps": ["S3"],
+      "acs": [],
+      "dod": "/health reports Redis as reachable; a test route behind the guard returns 401 without a valid cookie and 200 with one",
+      "files_hint": ["apps/api/src/shared/cache.ts", "apps/api/src/shared/auth/"]
+    },
+    {
+      "id": "S7",
+      "title": "Create the Angular 22 app with Angular Material, a theme file and Vitest",
+      "layer": "scaffold",
+      "deps": ["S1"],
+      "acs": [],
+      "dod": "`npm run build -w apps/web` succeeds; `npm test -w apps/web` runs green with the default component test",
+      "files_hint": ["apps/web/", "apps/web/src/styles/theme.scss"]
+    },
+    {
+      "id": "S8",
+      "title": "Serve the built Angular app from Fastify and add the root build script",
+      "layer": "scaffold",
+      "deps": ["S4", "S7"],
+      "acs": [],
+      "dod": "`npm run build` builds web then api; the started API serves index.html at / and still answers /health",
+      "files_hint": ["apps/api/src/app.ts", "package.json"]
+    },
+    {
+      "id": "S9",
+      "title": "Add ESLint (typescript-eslint, angular-eslint) and Prettier for both workspaces",
+      "layer": "scaffold",
+      "deps": ["S4", "S7"],
+      "acs": [],
+      "dod": "`npm run lint` and `npm run typecheck` pass on the scaffold",
+      "files_hint": ["eslint.config.js", ".prettierrc", "apps/web/eslint.config.js"]
+    },
+    {
+      "id": "S10",
+      "title": "Add the GitHub Actions workflow: install, lint, typecheck, test, build",
+      "layer": "scaffold",
+      "deps": ["S8", "S9"],
+      "acs": [],
+      "dod": "the workflow file is valid and runs the same root scripts that pass locally on Node 24",
+      "files_hint": [".github/workflows/ci.yml"]
+    },
+    {
+      "id": "S11",
+      "title": "Add a render.yaml blueprint for one Frankfurt web service",
+      "layer": "scaffold",
+      "deps": ["S8"],
+      "acs": [],
+      "dod": "render.yaml declares one web service in the frankfurt region with the root build and start commands and lists every env var from .env.example",
+      "files_hint": ["render.yaml"]
+    },
+    {
+      "id": "S12",
+      "title": "Update CLAUDE.md with the real commands and the foundation conventions",
+      "layer": "scaffold",
+      "deps": ["S10"],
+      "acs": [],
+      "dod": "CLAUDE.md lists the build/test/lint/migrate commands and points to docs/architecture-map.md; the 'design stage, no code' status is removed",
+      "files_hint": ["CLAUDE.md"]
+    }
+  ]
+}
