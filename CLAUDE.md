@@ -13,6 +13,7 @@ Frontend: Angular 22. Backend: Node.js + TypeScript. DB: SQL (Neon or similar). 
 ## Architecture
 
 Domain model, events and decisions: @docs/bc-map.md
+Glossary, invariants and out-of-scope concepts (single owner, don't duplicate terms elsewhere): `docs/features/geldtrack-mvp/CONTEXT.md`
 
 - There are four bounded contexts: Identity, Cash Flow, Investments and Market Data. They communicate only via domain events named in the past tense (`UserRegistered`, `CryptoRateUpdated`, ...). Contexts don't call each other directly.
 - Feature-first layout: one folder per context, with `handler/`, `service/` and `repo/` inside. Services publish events, and handlers receive HTTP requests and incoming events.

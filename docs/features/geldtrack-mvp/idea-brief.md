@@ -113,7 +113,9 @@ Footnotes: rows 1–3, 5 — 2026-12-22, query "budget app with crypto portfolio
 | C | Covers the whole README and the context map | Each part must stay minimal; deadline risk remains |
 
 ### Edge cases
-- A user records income in UAH and an expense in USD: summaries show each currency separately and never add them together.
+- A user records income in UAH and an expense in USD: in the chosen display currency, each is converted at the NBU rate of its own date before totals are added.
+- The NBU rate for a transaction's date is not available yet (a future date, or the rate source is down): the transaction is shown in its record currency only until the rate arrives.
+- A transaction's date or amount is corrected: its converted amount is recalculated at the NBU rate of the new date.
 - The investments page stays open for a long time: rates keep refreshing once a minute and stop when the page is closed.
 - A crypto sale exceeds the quantity held.
 - The price source is unavailable: PnL shows the last known rate with its time, not zero.
@@ -126,6 +128,7 @@ Footnotes: rows 1–3, 5 — 2026-12-22, query "budget app with crypto portfolio
 - **Top risk (devil's advocate):** scope is too large for one developer, so the project drags on and nothing is deployed by the planned demo (~6 weeks). The demo date is soft, which lowers the pressure but also makes slipping easy. Signal: contexts half-built after the planned date, with no deployed version.
 - The external price source rate-limits or goes down, and PnL silently goes stale or shows wrong values.
 - The price source blocks requests from the hosting region, so rates never arrive in the deployed app.
+- The NBU rate source is unavailable, so new transactions stay unconverted and display-currency totals are incomplete.
 - Manual entry feels slow, so records become incomplete and summaries lose value.
 - Weak account separation exposes one friend's financial data to another.
 
@@ -148,7 +151,7 @@ Greenfield: there is no code yet, so this assessment comes from the owner, not f
 ## 13. Recommendation
 **Selected: Approach C — All four contexts, kept thin.** The success criterion is a deployed app demonstrated on the course, and only C shows the whole designed system working. That makes it the best fit on the Executive axis (§8: "full system demo, fits goal"). It fills the competitive gap in §6: simple UAH/USD records next to a clear spot PnL in coins and USDT, which no single reviewed product offers. RICE is low (≈1.3, §11), as expected for a personal project, and the adjusted 7 person-weeks still fits the owner's confirmed time (Feasibility 3/3 ☑, §12). The top risk (§10) is handled by keeping every context minimal rather than dropping whole contexts.
 
-**Locked-in pointer:** the PRD covers all four contexts with a hard minimum per context. That means manual records in UAH and USD, one summary by category and period with each currency shown separately, and spot buys and sales with PnL in coins and USDT. Rates refresh when the investments page opens and then once a minute until it is closed.
+**Locked-in pointer:** the PRD covers all four contexts with a hard minimum per context. That means manual records in UAH and USD, a UAH/USD switch on the Cash Flow page with each transaction converted at the NBU rate of its date, one summary by category and period in the chosen currency, and spot buys and sales with PnL in coins and USDT. Rates refresh when the investments page opens and then once a minute until it is closed.
 
 ## 14. Parked & rejected approaches
 | # | Approach | Status | Reason | Revisit trigger |
@@ -157,15 +160,16 @@ Greenfield: there is no code yet, so this assessment comes from the owner, not f
 | B | One screen: money + crypto | parked | Effort L, too large for one developer before the demo | After the course, if the app stays in daily use |
 
 ## 15. Open questions
-- [x] Are UAH and USD shown separately in summaries, or converted to one currency? — **Resolved 2026-12-22:** shown separately, no conversion.
+- [x] Are UAH and USD shown separately in summaries, or converted to one currency? — **Resolved 2026-12-22 (revised the same day):** the Cash Flow page has a UAH/USD switch; each transaction is converted at the official NBU rate of its own date, so past totals don't change with today's rate.
 - [x] How often should rates refresh? — **Resolved 2026-12-22:** when the investments page opens, then once a minute until it is closed.
 - [x] Which free price source provides coin rates in USDT? — **Resolved 2026-12-22:** Binance public market data (no key, rates quoted directly in USDT). Coins not listed on Binance and hosting-region blocking are noted in §9 and §10 and must be addressed at the architecture stage.
 - [x] When is the course demo date? — **Resolved 2026-12-22:** no hard deadline; roughly six weeks, around early February 2027.
-- [ ] Glossary terms to capture in `CONTEXT.md`: *spot purchase*, *USDT valuation*, *record currency (UAH/USD)*. — owner: Dmytro Levchenko, due: before PRD
+- [x] Glossary terms to capture in `CONTEXT.md`: *spot purchase*, *USDT valuation*, *record currency*, plus *NBU rate*, *display currency*, *converted amount*. — **Resolved 2026-12-22:** captured in `CONTEXT.md`.
 
 ## Related
 - `README.md` — product description
-- `docs/bc-map.md` — contexts, events, glossary, decisions
+- `docs/features/geldtrack-mvp/CONTEXT.md` — glossary, invariants, out of scope
+- `docs/bc-map.md` — contexts, events, decisions
 - `docs/mermaid-full.md` — detailed context diagram
 
 ## DoD self-check

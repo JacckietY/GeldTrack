@@ -6,13 +6,14 @@
 |---|---|---|
 | `UserRegistered` | Identity | Cash Flow |
 | `DefaultCategoriesCreated` | Cash Flow | — |
-| `IncomeRecorded` | Cash Flow | — |
-| `ExpenseRecorded` | Cash Flow | — |
-| `TransactionCorrected` | Cash Flow | — |
+| `IncomeRecorded` | Cash Flow | Market Data |
+| `ExpenseRecorded` | Cash Flow | Market Data |
+| `TransactionCorrected` | Cash Flow | Market Data |
 | `TransactionDeleted` | Cash Flow | — |
 | `CryptoPurchaseRecorded` | Investments | Market Data |
 | `CryptoSaleRecorded` | Investments | — |
 | `CryptoRateUpdated` | Market Data | Investments |
+| `NbuRateFetched` | Market Data | Cash Flow |
 
 Events without consumers are published only for now. No other context handles them.
 
@@ -21,24 +22,13 @@ Events without consumers are published only for now. No other context handles th
 | Context | Responsibility | Storage |
 |---|---|---|
 | **Identity** | User registration and login | SQL |
-| **Cash Flow** | Income, expenses, categories, balance. Creates default categories when a user registers | SQL |
+| **Cash Flow** | Income, expenses, categories, balance. Creates default categories when a user registers. Stores each transaction's NBU rate and shows amounts in the chosen display currency (UAH or USD) | SQL |
 | **Investments** | Crypto trades, positions, latest known rate. PnL is computed on request | SQL |
-| **Market Data** | Polls the price source and caches rates | Redis |
+| **Market Data** | Polls the coin price source and caches rates. Fetches the NBU rate for a transaction's date | Redis |
 
 ## 3. Glossary
 
-| Term | Meaning | Context |
-|---|---|---|
-| User | A registered person who keeps records | Identity |
-| Transaction | An income or an expense. Can be corrected or deleted | Cash Flow |
-| Income | A transaction that increases the balance | Cash Flow |
-| Expense | A transaction that decreases the balance | Cash Flow |
-| Category | A group of transactions. A default set is created on registration | Cash Flow |
-| Balance | Total income minus total expenses. Crypto operations don't affect it | Cash Flow |
-| Trade | A purchase or sale of a cryptocurrency | Investments |
-| Position | How much of a given coin the user currently holds, based on their trades | Investments |
-| PnL | Profit or loss on a position at the latest rate | Investments |
-| Rate | The current price of a coin | Market Data, Investments |
+Domain terms, invariants and out-of-scope concepts live in one place: [features/geldtrack-mvp/CONTEXT.md](features/geldtrack-mvp/CONTEXT.md).
 
 ## 4. BC Map
 
@@ -50,6 +40,8 @@ flowchart LR
     MARKET["Market Data"]
 
     IDENTITY -- UserRegistered --> CASHFLOW
+    CASHFLOW -- "IncomeRecorded / ExpenseRecorded / TransactionCorrected" --> MARKET
+    MARKET -- NbuRateFetched --> CASHFLOW
     INVEST -- CryptoPurchaseRecorded --> MARKET
     MARKET -- CryptoRateUpdated --> INVEST
 ```
@@ -64,9 +56,9 @@ Each context has three layers: `handler → service → repo`. The service publi
 - **repo**: SQL
 
 ### Cash Flow
-- **handler**: HTTP and the `UserRegistered` handler
-- **service**: publishes `DefaultCategoriesCreated`, `IncomeRecorded`, `ExpenseRecorded`, `TransactionCorrected`, `TransactionDeleted`
-- **repo**: SQL
+- **handler**: HTTP and the `UserRegistered` and `NbuRateFetched` handlers
+- **service**: converts amounts to the display currency using each transaction's stored NBU rate; publishes `DefaultCategoriesCreated`, `IncomeRecorded`, `ExpenseRecorded`, `TransactionCorrected`, `TransactionDeleted`
+- **repo**: SQL (transactions with their NBU rate, categories)
 
 ### Investments
 - **handler**: HTTP and the `CryptoRateUpdated` handler
@@ -74,9 +66,9 @@ Each context has three layers: `handler → service → repo`. The service publi
 - **repo**: SQL (trades, positions, latest rate)
 
 ### Market Data
-- **handler**: the `CryptoPurchaseRecorded` handler
-- **service**: polls the price source, publishes `CryptoRateUpdated`
-- **repo**: Redis (rate cache)
+- **handler**: the `CryptoPurchaseRecorded`, `IncomeRecorded`, `ExpenseRecorded` and `TransactionCorrected` handlers
+- **service**: polls the coin price source and publishes `CryptoRateUpdated`; fetches the NBU rate for a transaction's date and publishes `NbuRateFetched`
+- **repo**: Redis (coin rate cache, NBU rates by date)
 
 ## 6. Decisions
 
@@ -92,3 +84,6 @@ Each context lives in its own folder, split into `handler/`, `service/` and `rep
   service/
   repo/
 ```
+
+### D3. UAH/USD conversion at the NBU rate of the transaction's date
+The Cash Flow page has a UAH/USD switch, and every amount, total and summary is shown in the chosen currency. Each transaction is converted at the NBU rate of **its own date**, so past totals stay stable and don't drift with today's rate. Market Data owns all external rates, so it fetches the NBU rate when a transaction is recorded or corrected and publishes `NbuRateFetched` (date + rate). Cash Flow stores that rate with every transaction of that date. Until the rate arrives, a transaction is shown in its record currency only.

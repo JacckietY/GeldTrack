@@ -15,8 +15,8 @@ flowchart LR
     %% ===== Cash Flow =====
     subgraph CASHFLOW["Cash Flow"]
         CF_H["handler<br/>(HTTP + event handlers)"]
-        CF_S["service"]
-        CF_R["repo (SQL)"]
+        CF_S["service<br/>(converts to display currency<br/>at each transaction's NBU rate)"]
+        CF_R["repo (SQL)<br/>transactions with NBU rate, categories"]
         CF_H --> CF_S --> CF_R
     end
 
@@ -31,8 +31,8 @@ flowchart LR
     %% ===== Market Data =====
     subgraph MARKET["Market Data"]
         MD_H["handler<br/>(event handlers)"]
-        MD_S["service<br/>(polls the price source)"]
-        MD_R["repo (Redis)<br/>rate cache"]
+        MD_S["service<br/>(polls the coin price source,<br/>fetches NBU rates)"]
+        MD_R["repo (Redis)<br/>coin rate cache, NBU rates by date"]
         MD_H --> MD_S --> MD_R
     end
 
@@ -46,6 +46,7 @@ flowchart LR
     E7(["CryptoPurchaseRecorded"])
     E8(["CryptoSaleRecorded"])
     E9(["CryptoRateUpdated"])
+    E10(["NbuRateFetched"])
 
     %% ===== Publishers (solid arrows) =====
     ID_S --> E1
@@ -57,11 +58,16 @@ flowchart LR
     IN_S --> E7
     IN_S --> E8
     MD_S --> E9
+    MD_S --> E10
 
     %% ===== Consumers (dashed arrows) =====
     E1 -. listens .-> CF_H
+    E3 -. listens .-> MD_H
+    E4 -. listens .-> MD_H
+    E5 -. listens .-> MD_H
     E7 -. listens .-> MD_H
     E9 -. listens .-> IN_H
+    E10 -. listens .-> CF_H
 
     %% ===== Decision: crypto purchases don't touch the balance =====
     NOTE["Cash Flow does NOT listen to<br/>CryptoPurchaseRecorded / CryptoSaleRecorded.<br/>The balance doesn't change; purchases are visible only in Investments"]
